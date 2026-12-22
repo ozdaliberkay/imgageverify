@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import os
+
 from flask import Flask, jsonify, render_template, request
+from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from config import Config
@@ -13,6 +16,7 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     """Create and configure the Flask application instance."""
     app = Flask(__name__)
     app.config.from_object(config_class)
+    CSRFProtect(app)
 
     analysis_service = ImageAnalysisService()
 
@@ -71,10 +75,15 @@ def create_app(config_class: type[Config] = Config) -> Flask:
         max_mb = app.config["MAX_CONTENT_LENGTH"] // (1024 * 1024)
         return jsonify({"error": f"Dosya boyutu çok büyük. Maksimum izin verilen boyut: {max_mb} MB."}), 413
 
+    @app.errorhandler(CSRFError)
+    def handle_csrf_error(_err):
+        return jsonify({"error": "Güvenlik doğrulaması (CSRF) başarısız oldu. Sayfayı yenileyip tekrar deneyin."}), 400
+
     return app
 
 
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(debug=True, host="127.0.0.1", port=5000)
+    debug_mode = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+    app.run(debug=debug_mode, host="127.0.0.1", port=5000)

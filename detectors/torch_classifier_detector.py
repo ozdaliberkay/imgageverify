@@ -75,7 +75,7 @@ class TorchClassifierDetector(BaseDetector):
         metrics = bundle.get("metrics", {})
         findings = [
             f"AI üretimi olasılığı: %{score * 100:.1f}",
-            f"Test-time augmentation (tam kare, ayna, merkez kırpma): "
+            "Test-time augmentation (tam kare, ayna, merkez kırpma): "
             + ", ".join(f"%{v * 100:.0f}" for v in views),
         ]
         if metrics.get("val_accuracy") is not None:

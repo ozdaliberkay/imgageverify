@@ -7,7 +7,7 @@ import io
 from typing import Tuple
 
 import numpy as np
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageOps
 
 
 class ImageDecodeError(ValueError):
@@ -26,7 +26,7 @@ def decode_rgb(image_bytes: bytes) -> np.ndarray:
             # so faces are not fed sideways to the models and boxes line up with the preview.
             rgb = ImageOps.exif_transpose(img).convert("RGB")
     # ImportError: ultralytics patches Image.open and may try to import optional HEIF plugins on failure.
-    except (UnidentifiedImageError, OSError, SyntaxError, EOFError, ImportError) as exc:
+    except (OSError, SyntaxError, EOFError, ImportError) as exc:
         raise ImageDecodeError("Görüntü okunamadı; dosya bozuk veya geçersiz formatta.") from exc
     if rgb.width <= 0 or rgb.height <= 0:
         raise ImageDecodeError("Görüntü boyutları geçersiz.")

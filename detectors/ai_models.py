@@ -97,7 +97,7 @@ def load_checkpoint(path: str, expected_arch: str) -> Dict[str, Any]:
     """Load a checkpoint, rebuild the model in eval mode and return {'model', 'input_size', 'metrics'}."""
     import torch
 
-    ckpt = torch.load(path, map_location="cpu", weights_only=False)
+    ckpt = torch.load(path, map_location="cpu", weights_only=True)
     arch = ckpt.get("arch")
     if arch != expected_arch:
         raise ValueError(f"Ağırlık dosyası '{arch}' mimarisine ait, beklenen '{expected_arch}'.")

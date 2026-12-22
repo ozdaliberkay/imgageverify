@@ -20,9 +20,11 @@ SOURCES = ["app.py", "config.py", "detectors", "services", "scripts"]
 DOCS = os.path.join(ROOT, "docs")
 IMG = os.path.join(DOCS, "img")
 
+COMMENT_PCT_LABEL = "% Yorum"
+
 # SourceMonitor default "expected ranges" used to normalise the Kiviat axes.
 KIVIAT_RANGES = {
-    "% Yorum": (8, 20),
+    COMMENT_PCT_LABEL: (8, 20),
     "Ort. karmaşıklık": (2, 4),
     "Maks. karmaşıklık": (2, 8),
     "Ort. blok derinliği": (0.9, 2.2),
@@ -91,7 +93,7 @@ def collect() -> Dict[str, object]:
     depth_total = sum(hist.values()) or 1
     lines = [b.endline - b.lineno + 1 for b in blocks]
     metrics = {
-        "% Yorum": 100 * totals["comments"] / max(totals["sloc"], 1),
+        COMMENT_PCT_LABEL: 100 * totals["comments"] / max(totals["sloc"], 1),
         "Ort. karmaşıklık": sum(complexities) / max(len(complexities), 1),
         "Maks. karmaşıklık": max(complexities, default=0),
         "Ort. blok derinliği": sum(d * n for d, n in hist.items()) / depth_total,
@@ -167,7 +169,7 @@ def duplication_score() -> str:
 def _in_range(key: str, value: float) -> bool:
     """Comments: more is fine (low is the problem). Every other metric: high is the problem."""
     lo, hi = KIVIAT_RANGES[key]
-    return value >= lo if key == "% Yorum" else value <= hi
+    return value >= lo if key == COMMENT_PCT_LABEL else value <= hi
 
 
 def write_markdown(data: Dict[str, object]) -> None:

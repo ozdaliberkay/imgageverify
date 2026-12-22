@@ -79,7 +79,8 @@ def test_preprocess_and_views_shapes():
     views = tta_views(rgb)
     assert [v.shape[:2] for v in views] == [(60, 80), (60, 80), (60, 60)]
     arr = preprocess(rgb, 32)
-    assert arr.shape == (3, 32, 32) and arr.dtype == np.float32
+    assert arr.shape == (3, 32, 32)
+    assert arr.dtype == np.float32
 
 
 @pytest.mark.parametrize("arch", ["cnn", "lstm"])

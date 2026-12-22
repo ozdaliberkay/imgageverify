@@ -34,7 +34,8 @@ def test_png_with_stable_diffusion_parameters_detected():
 
     assert result.status == DetectorStatus.COMPLETED
     assert result.verdict == VerdictLevel.AI_DETECTED
-    assert result.confidence is not None and result.confidence >= 0.7
+    assert result.confidence is not None
+    assert result.confidence >= 0.7
     assert "AUTOMATIC1111 WebUI" in result.details["matched_signatures"]
 
 

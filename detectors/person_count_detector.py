@@ -123,27 +123,26 @@ class PersonCountDetector(BaseDetector):
             if boxes is None or len(boxes) == 0:
                 continue
             for box in boxes:
-                xyxy = box.xyxy[0].tolist()
-                confidence = float(box.conf[0].item() if hasattr(box.conf[0], "item") else box.conf[0])
-                class_id = int(box.cls[0].item() if hasattr(box.cls[0], "item") else box.cls[0])
-                if class_id != PERSON_CLASS_ID:
-                    continue
-                if confidence < self.conf_threshold:
-                    continue
-                detections.append(
-                    {
-                        "bbox": [
-                            round(float(xyxy[0]), 2),
-                            round(float(xyxy[1]), 2),
-                            round(float(xyxy[2]), 2),
-                            round(float(xyxy[3]), 2),
-                        ],
-                        "confidence": round(confidence, 4),
-                        "class_id": PERSON_CLASS_ID,
-                        "label": "person",
-                    }
-                )
+                parsed = self._parse_person_box(box)
+                if parsed is not None:
+                    detections.append(parsed)
         return detections
+
+    def _parse_person_box(self, box: Any) -> Optional[Dict[str, Any]]:
+        """Extract and filter a single YOLO bounding box for the person class."""
+        xyxy = box.xyxy[0].tolist()
+        raw_conf = box.conf[0]
+        raw_cls = box.cls[0]
+        confidence = float(raw_conf.item() if hasattr(raw_conf, "item") else raw_conf)
+        class_id = int(raw_cls.item() if hasattr(raw_cls, "item") else raw_cls)
+        if class_id != PERSON_CLASS_ID or confidence < self.conf_threshold:
+            return None
+        return {
+            "bbox": [round(float(coord), 2) for coord in xyxy[:4]],
+            "confidence": round(confidence, 4),
+            "class_id": PERSON_CLASS_ID,
+            "label": "person",
+        }
 
     @staticmethod
     def _build_summary(person_count: int) -> str:

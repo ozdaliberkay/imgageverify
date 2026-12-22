@@ -80,7 +80,8 @@ def test_copy_pasted_to_the_left_keeps_true_source_and_direction(seed, encoder):
     assert region["transform"]["dx"] == pytest.approx(dst_xy[0] - src_xy[0], abs=4)  # -240
     assert region["transform"]["dy"] == pytest.approx(dst_xy[1] - src_xy[1], abs=4)  # -240
     lx1, ly1, lx2, ly2, _ = result.details["match_lines"][0]
-    assert _inside([lx1, ly1, lx1, ly1], *src_xy, SIZE, SIZE) and _inside([lx2, ly2, lx2, ly2], *dst_xy, SIZE, SIZE)
+    assert _inside([lx1, ly1, lx1, ly1], *src_xy, SIZE, SIZE)
+    assert _inside([lx2, ly2, lx2, ly2], *dst_xy, SIZE, SIZE)
 
 
 def test_rotated_copy_pasted_to_the_left_points_back_to_original():
@@ -91,7 +92,8 @@ def test_rotated_copy_pasted_to_the_left_points_back_to_original():
     assert region["direction_known"] is True
     assert _inside(region["source_bbox"], *original_xy, 120, 120)
     assert _inside(region["target_bbox"], *pasted_xy, 120, 120)
-    assert region["transform"]["dx"] < 0 and region["transform"]["dy"] < 0
+    assert region["transform"]["dx"] < 0
+    assert region["transform"]["dy"] < 0
 
 
 # ----------------------------------------------------------------------------- TC-203
@@ -153,7 +155,8 @@ def test_ratio_test_rejects_ambiguous_repeated_descriptors():
     src, dst = self_match(points, descriptors, cv2.NORM_L2, ratio=0.6, min_shift=20)
 
     assert len(src) == 1
-    assert src[0].tolist() == [0, 100] and dst[0].tolist() == [100, 100]
+    assert src[0].tolist() == [0, 100]
+    assert dst[0].tolist() == [100, 100]
 
 
 def test_min_shift_discards_neighbouring_keypoints():
@@ -214,7 +217,8 @@ def test_orient_cluster_flips_pairs_when_copy_is_on_the_source_side():
     oriented, known = orient_cluster(gray, raw)
     assert known is True
     assert oriented.transform_info()["dx"] == pytest.approx(-240)
-    assert np.allclose(oriented.src, raw.dst) and np.allclose(oriented.dst, raw.src)
+    assert np.allclose(oriented.src, raw.dst)
+    assert np.allclose(oriented.dst, raw.src)
 
 
 def test_direction_is_unknown_when_no_pasted_area_is_found():
@@ -224,4 +228,5 @@ def test_direction_is_unknown_when_no_pasted_area_is_found():
     fake = CopyMoveCluster(pts, pts + 100, np.array([[1, 0, 100], [0, 1, 100]], np.float64))
 
     oriented, known = orient_cluster(gray, fake)
-    assert known is False and oriented is fake
+    assert known is False
+    assert oriented is fake
